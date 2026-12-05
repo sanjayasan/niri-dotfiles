@@ -1,0 +1,22 @@
+configuration {
+    modes: "Apps:python3 /home/shido/.config/rofi/scripts/apps.py,Files:python3 /home/shido/.config/rofi/scripts/files.py,Clipboard:python3 /home/shido/.config/rofi/scripts/clipboard.py";
+    font: "JetBrainsMono Nerd Font 11";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    terminal: "kitty";
+    drun-use-desktop-cache: false;
+    fixed-num-lines: true;
+    drun-display-format: "{name}";
+    display-Apps: "Apps";
+    display-Files: "Files";
+    display-Clipboard: "Clipboard";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-mode-next: "Tab,Shift+Right,Control+Tab";
+    kb-mode-previous: "ISO_Left_Tab,Shift+Left,Control+ISO_Left_Tab";
+}
+
+@theme "/home/shido/.config/rofi/catppuccin-mocha.rasi"

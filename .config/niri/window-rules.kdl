@@ -1,0 +1,71 @@
+// Niri window rules (included by config.kdl)
+
+// Rounded corners on all windows & prevent apps from restoring edge-to-edge maximized state
+window-rule {
+    geometry-corner-radius 8
+    clip-to-geometry true
+    open-maximized-to-edges false
+}
+
+// Open Firefox and Brave Origin at 100% column width (keeping gaps & focus ring)
+window-rule {
+    match app-id=r#"^(org\.mozilla\.firefox|firefox)$"#
+    match app-id=r#"^(brave-origin|com\.brave\.Origin)$"#
+    exclude title=r#"^Picture-in-Picture$"#
+    exclude title=r#"^(Bitwarden( — Mozilla Firefox)?|Extension: \(Bitwarden)"#
+    default-column-width { proportion 1.0; }
+}
+
+// Open AyuGram and Vesktop at 2/3 column width
+window-rule {
+    match app-id=r#"^(com\.ayugram\.desktop|AyuGram)$"#
+    match app-id=r#"^(vesktop|Vesktop|dev\.vencord\.Vesktop)$"#
+    default-column-width { proportion 0.66667; }
+}
+
+// Open Swayimg at 100% column width
+window-rule {
+    match app-id=r#"^swayimg(_.*)?$"#
+    default-column-width { proportion 1.0; }
+}
+
+// Float utility dialogs & PiP
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    match app-id=r#"^nm-connection-editor$"#
+    match app-id=r#"^blueman-manager$"#
+    match app-id=r#"^(io\.github\.Qalculate\.qalculate-gtk|qalculate-gtk)$"#
+    match title=r#"^Picture-in-Picture$"#
+    open-floating true
+}
+
+// Floating terminal (Mod+Shift+Return) — centered automatically by Niri
+window-rule {
+    match app-id=r#"^kitty-floating$"#
+    open-floating true
+    default-column-width { proportion 0.55; }
+    default-window-height { proportion 0.6; }
+}
+
+// Localsend
+window-rule {
+    match app-id=r#"^org\.localsend\.localsend_app$"#
+    open-floating true
+    default-column-width { proportion 0.55; }
+    default-window-height { proportion 0.6; }
+}
+
+// Bitwarden extension popup — top-right with 16px margin
+window-rule {
+    match app-id=r#"^(org\.mozilla\.firefox|firefox|brave-origin|com\.brave\.Origin)$"# title=r#"^(Bitwarden( — Mozilla Firefox)?|Extension: \(Bitwarden)"#
+    open-floating true
+    default-floating-position x=16 y=16 relative-to="top-right"
+    default-column-width { fixed 440; }
+    default-window-height { fixed 620; }
+}
+
+// Dim inactive windows slightly? Uncomment if desired:
+// window-rule {
+//     match is-active=false
+//     opacity 0.96
+// }

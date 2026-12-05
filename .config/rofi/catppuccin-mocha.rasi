@@ -1,0 +1,116 @@
+* {
+    bg:          #1e1e2ef2;
+    bg-alt:      #313244ff;
+    fg:          #cdd6f4ff;
+    fg-muted:    #6c7086ff;
+    accent:      #89b4faff;
+    urgent-col:  #f38ba8ff;
+    active-col:  #a6e3a1ff;
+
+    background-color: transparent;
+    text-color:       @fg;
+    margin:           0px;
+    padding:          0px;
+    spacing:          0px;
+}
+
+window {
+    width:            600px;
+    background-color: @bg;
+    border:           2px solid;
+    border-color:     @accent;
+    border-radius:    8px;
+    padding:          12px;
+}
+
+mainbox {
+    spacing:  10px;
+    children: [ inputbar, message, listview, mode-switcher ];
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border-radius:    6px;
+    padding:          8px 12px;
+    children:         [ entry ];
+}
+
+entry {
+    placeholder:       "Search...";
+    placeholder-color: @fg-muted;
+    cursor:            text;
+}
+
+message {
+    background-color: @bg-alt;
+    border-radius:    6px;
+    padding:          6px 10px;
+}
+
+textbox {
+    text-color: @fg;
+}
+
+listview {
+    lines:        9;
+    columns:      1;
+    fixed-height: true;
+    scrollbar:    false;
+    spacing:      4px;
+}
+
+element {
+    padding:       7px 10px;
+    spacing:       10px;
+    border-radius: 6px;
+}
+
+element normal.active,
+element alternate.active {
+    text-color: @active-col;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    text-color: @urgent-col;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @bg-alt;
+    text-color:       @accent;
+}
+
+element selected.urgent {
+    background-color: @bg-alt;
+    text-color:       @urgent-col;
+}
+
+element-icon {
+    size:             22px;
+    vertical-align:   0.5;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color:     inherit;
+}
+
+mode-switcher {
+    spacing: 6px;
+}
+
+button {
+    padding:          6px 6px;
+    border-radius:    6px;
+    background-color: #181825cc;
+    text-color:       @fg-muted;
+    horizontal-align: 0.5;
+    font:             "JetBrainsMono Nerd Font 10";
+}
+
+button selected {
+    background-color: @bg-alt;
+    text-color:       @accent;
+    font:             "JetBrainsMono Nerd Font Bold 10";
+}

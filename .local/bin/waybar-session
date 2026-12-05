@@ -1,0 +1,15 @@
+#!/bin/sh
+# Rofi power menu (opens as a dedicated Power-only popup).
+
+if [ "${1:-}" = "--toggle" ] && pkill -x rofi 2>/dev/null; then
+    exit 0
+fi
+
+# Wait briefly if launched from Rofi/Fuzzel so the parent exits cleanly first
+i=0
+while [ "$i" -lt 20 ] && pgrep -x rofi >/dev/null 2>&1; do
+    sleep 0.05
+    i=$((i + 1))
+done
+
+exec rofi -show Power -modes "Power:python3 /home/shido/.config/rofi/scripts/power.py" -theme-str "listview { lines: 5; }"

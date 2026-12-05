@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+# Avoid stacking slurp overlays if triggered twice
+if pgrep -x slurp >/dev/null 2>&1; then
+    exit 0
+fi
+
+geom=$(slurp -d -b '#1e1e2e88' -c '#89b4faff' -s '#89b4fa1a' -B '#313244ee' -F 'JetBrainsMono Nerd Font' -w 2) || exit 0
+[ -n "$geom" ] || exit 0
+
+grim -g "$geom" - | wl-copy --type image/png
+notify-send -t 2000 -i camera-photo "Screenshot" "Copied region to clipboard"

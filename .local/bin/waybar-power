@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Waybar power-profile + idle-inhibit helper for tuned-ppd and swayidle."""
+
+import json
+import os
+import signal
+import subprocess
+import sys
+
+import dbus
+
+BUS_NAME = "org.freedesktop.UPower.PowerProfiles"
+OBJ_PATH = "/org/freedesktop/UPower/PowerProfiles"
+PROPS_IFACE = "org.freedesktop.DBus.Properties"
+
+PROFILES = ("power-saver", "balanced", "performance")
+ICONS = {
+    "power-saver": "󰾆",
+    "balanced": "󰾅",
+    "performance": "󰓅",
+}
+LABELS = {
+    "power-saver": "Power Saver",
+    "balanced": "Balanced",
+    "performance": "Performance",
+}
+
+PID_FILE = os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-inhibit.pid"
+)
+
+
+def get_profile() -> str | None:
+    try:
+        bus = dbus.SystemBus()
+        proxy = bus.get_object(BUS_NAME, OBJ_PATH)
+        props = dbus.Interface(proxy, PROPS_IFACE)
+        return str(props.Get(BUS_NAME, "ActiveProfile"))
+    except Exception:
+        return None
+
+
+def set_profile(profile: str) -> None:
+    bus = dbus.SystemBus()
+    proxy = bus.get_object(BUS_NAME, OBJ_PATH)
+    props = dbus.Interface(proxy, PROPS_IFACE)
+    props.Set(BUS_NAME, "ActiveProfile", dbus.String(profile))
+
+
+def read_inhibit_pid() -> int | None:
+    try:
+        with open(PID_FILE, encoding="utf-8") as fh:
+            pid = int(fh.read().strip())
+        os.kill(pid, 0)
+        with open(f"/proc/{pid}/comm", encoding="utf-8") as fh:
+            if "systemd-inhibit" not in fh.read():
+                return None
+        return pid
+    except (FileNotFoundError, ValueError, ProcessLookupError, PermissionError):
+        return None
+
+
+def toggle_inhibit() -> None:
+    pid = read_inhibit_pid()
+    if pid is not None:
+        try:
+            os.killpg(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            os.remove(PID_FILE)
+        except FileNotFoundError:
+            pass
+    else:
+        proc = subprocess.Popen(
+            [
+                "systemd-inhibit",
+                "--what=idle:sleep",
+                "--who=Waybar",
+                "--why=Manual screen inhibit",
+                "sleep",
+                "infinity",
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        with open(PID_FILE, "w", encoding="utf-8") as fh:
+            fh.write(str(proc.pid))
+
+
+def cycle_profile() -> None:
+    current = get_profile()
+    if current in PROFILES:
+        nxt = PROFILES[(PROFILES.index(current) + 1) % len(PROFILES)]
+    else:
+        nxt = "balanced"
+    set_profile(nxt)
+
+
+def refresh_waybar() -> None:
+    subprocess.run(
+        ["pkill", f"-SIGRTMIN+8", "waybar"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def print_status() -> None:
+    profile = get_profile() or "unknown"
+    inhibited = read_inhibit_pid() is not None
+
+    icon = ICONS.get(profile, "󰾅")
+    label = LABELS.get(profile, profile)
+    text = f"{icon} 󰅶" if inhibited else icon
+
+    classes = [profile]
+    if inhibited:
+        classes.append("inhibited")
+
+    inhibit_state = "ON (blocking screen off and sleep)" if inhibited else "OFF"
+    tooltip = (
+        f"Power profile: {label}\n"
+        f"Screen inhibit: {inhibit_state}\n"
+        f"Left-click: cycle profile | Middle-click: toggle inhibit"
+    )
+
+    print(json.dumps({"text": text, "tooltip": tooltip, "class": classes}))
+
+
+def main() -> int:
+    action = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if action == "cycle":
+        cycle_profile()
+        refresh_waybar()
+    elif action == "inhibit":
+        toggle_inhibit()
+        refresh_waybar()
+    else:
+        print_status()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

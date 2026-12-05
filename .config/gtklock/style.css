@@ -1,0 +1,66 @@
+window {
+    background-color: #1e1e2e;
+    background-image: url("/home/shido/.cache/current-wallpaper");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+#window-box {
+    background-color: rgba(24, 24, 37, 0.88);
+    border: 1px solid rgba(137, 180, 250, 0.35);
+    border-radius: 12px;
+    padding: 28px 34px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+#clock-label {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 38pt;
+    font-weight: 700;
+    color: #cdd6f4;
+}
+
+#date-label {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 12pt;
+    color: #a6adc8;
+    margin-bottom: 14px;
+}
+
+#input-label {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 10pt;
+    color: #bac2de;
+}
+
+#input-field {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 12pt;
+    min-width: 260px;
+    padding: 8px 12px;
+    background-color: rgba(49, 50, 68, 0.9);
+    color: #cdd6f4;
+    border: 1px solid #89b4fa;
+    border-radius: 8px;
+}
+
+#unlock-button {
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 11pt;
+    font-weight: 600;
+    padding: 8px 14px;
+    background-color: #89b4fa;
+    color: #1e1e2e;
+    border-radius: 8px;
+    border: none;
+}
+
+#unlock-button:hover {
+    background-color: #b4befe;
+}
+
+#error-label {
+    color: #f38ba8;
+    font-weight: 600;
+}

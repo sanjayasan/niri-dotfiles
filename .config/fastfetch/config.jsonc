@@ -1,0 +1,105 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "small",
+        "color": {
+            "1": "blue",
+            "2": "cyan"
+        },
+        "padding": {
+            "top": 3,
+            "left": 1,
+            "right": 3
+        }
+    },
+    "display": {
+        "separator": " ",
+        "color": {
+            "keys": "bright_black"
+        }
+    },
+    "modules": [
+        {
+            "type": "custom",
+            "key": "╭───────────╮"
+        },
+        {
+            "type": "title",
+            "key": "│ {#blue} user    {#keys}│",
+            "format": "{#bold_blue}{user-name}{#bright_black}@{#blue}{host-name}"
+        },
+        {
+            "type": "os",
+            "key": "│ {#blue}{icon} distro  {#keys}│",
+            "format": "{name} {version-id} ({arch})"
+        },
+        {
+            "type": "kernel",
+            "key": "│ {#cyan} kernel  {#keys}│",
+            "format": "{release}"
+        },
+        {
+            "type": "packages",
+            "key": "│ {#green}󰏖 pkgs    {#keys}│"
+        },
+        {
+            "type": "wm",
+            "key": "│ {#magenta} wm      {#keys}│"
+        },
+        {
+            "type": "terminal",
+            "key": "│ {#yellow} term    {#keys}│"
+        },
+        {
+            "type": "shell",
+            "key": "│ {#red} shell   {#keys}│"
+        },
+        {
+            "type": "display",
+            "key": "│ {#cyan}󰍹 display {#keys}│",
+            "format": "{width}x{height} @ {refresh-rate} Hz"
+        },
+        {
+            "type": "cpu",
+            "key": "│ {#yellow}󰍛 cpu     {#keys}│",
+            "format": "{name} ({cores-logical}) @ {freq-max}"
+        },
+        {
+            "type": "gpu",
+            "key": "│ {#magenta}󰢮 gpu     {#keys}│",
+            "format": "{name}"
+        },
+        {
+            "type": "memory",
+            "key": "│ {#green} memory  {#keys}│"
+        },
+        {
+            "type": "disk",
+            "key": "│ {#blue}󰉉 disk    {#keys}│",
+            "folders": "/",
+            "format": "{size-used} / {size-total} ({size-percentage})"
+        },
+        {
+            "type": "uptime",
+            "key": "│ {#red}󰅐 uptime  {#keys}│"
+        },
+        {
+            "type": "command",
+            "key": "│ {#magenta}󰃭 os age  {#keys}│",
+            "text": "b=$(stat -c %W /etc/machine-id); n=$(date +%s); d=$(( (n - b) / 86400 )); echo \"$d days\""
+        },
+        {
+            "type": "custom",
+            "key": "├───────────┤"
+        },
+        {
+            "type": "colors",
+            "key": "│ {#white} colors  {#keys}│",
+            "symbol": "circle"
+        },
+        {
+            "type": "custom",
+            "key": "╰───────────╯"
+        }
+    ]
+}

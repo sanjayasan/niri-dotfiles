@@ -1,0 +1,145 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 6,
+
+  "modules-left": [
+    "niri/workspaces",
+    "niri/window"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "tray",
+    "custom/display",
+    "pulseaudio",
+    "bluetooth",
+    "network",
+    "custom/sysmon",
+    "custom/power",
+    "battery",
+    "custom/session"
+  ],
+
+  "niri/workspaces": {
+    "format": "{index}",
+    "all-outputs": false,
+    "disable-click": false
+  },
+
+  "niri/window": {
+    "format": "{title}",
+    "max-length": 48,
+    "separate-outputs": true
+  },
+
+  "clock": {
+    "format": "{:%a %d %b  %H:%M}",
+    "tooltip": true,
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "month",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#89b4fa'><b>{}</b></span>",
+        "days": "<span color='#cdd6f4'>{}</span>",
+        "weekdays": "<span color='#f9e2af'><b>{}</b></span>",
+        "today": "<span color='#f38ba8'><b><u>{}</u></b></span>"
+      }
+    }
+  },
+
+  "custom/display": {
+    "exec": "python3 /home/shido/.local/bin/display-control waybar",
+    "return-type": "json",
+    "tooltip": true,
+    "interval": 10,
+    "signal": 9,
+    "on-click": "sh -c 'pkill -x rofi || rofi -show Brightness -modes \"Brightness:python3 /home/shido/.config/rofi/scripts/brightness.py,Night Light:python3 /home/shido/.config/rofi/scripts/nightlight.py\" -theme-str \"listview { lines: 8; }\"'",
+    "on-click-right": "python3 /home/shido/.local/bin/display-control nightlight-toggle"
+  },
+
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰖁  muted",
+    "format-icons": {
+      "headphone": "",
+      "default": ["", "", ""]
+    },
+    "on-click": "pavucontrol"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-off": "󰂲",
+    "format-on": "󰂯",
+    "format-connected": "󰂱  {num_connections}",
+    "format-connected-battery": "󰂱  {device_battery_percentage}%",
+    "format-no-controller": "",
+    "tooltip-format": "Bluetooth: {status}\nClick: Bluetooth menu\nRight-click: Toggle power",
+    "tooltip-format-off": "Bluetooth: Off\nClick: Bluetooth menu\nRight-click: Turn on",
+    "tooltip-format-on": "Bluetooth: On (no devices)\nClick: Bluetooth menu\nRight-click: Turn off",
+    "tooltip-format-connected": "Bluetooth: {num_connections} connected\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "󰂱  {device_alias}",
+    "tooltip-format-enumerate-connected-battery": "󰂱  {device_alias} ({device_battery_percentage}%)",
+    "on-click": "sh -c 'pkill -x rofi || rofi -show Bluetooth -modes \"Bluetooth:python3 /home/shido/.config/rofi/scripts/bluetooth.py\"'",
+    "on-click-right": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || (rfkill unblock bluetooth; bluetoothctl power on)'"
+  },
+
+  "network": {
+    "format-wifi": "{icon}  {signalStrength}%",
+    "format-ethernet": "󰈀  eth",
+    "format-linked": "󰈀  no ip",
+    "format-disconnected": "󰤭  off",
+    "format-disabled": "󰤭  off",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)\n{ifname}: {ipaddr}/{cidr}\n{frequency} GHz ·  {bandwidthDownBytes}   {bandwidthUpBytes}",
+    "tooltip-format-ethernet": "{ifname}: {ipaddr}/{cidr}\n {bandwidthDownBytes}   {bandwidthUpBytes}",
+    "tooltip-format-disconnected": "Wi-Fi disconnected",
+    "tooltip-format-disabled": "Wi-Fi disabled",
+    "on-click": "sh -c 'pkill -x rofi || rofi -show Wi-Fi -modes \"Wi-Fi:python3 /home/shido/.config/rofi/scripts/wifi.py\"'",
+    "on-click-right": "nm-connection-editor"
+  },
+
+  "custom/sysmon": {
+    "exec": "python3 /home/shido/.local/bin/waybar-sysmon",
+    "return-type": "json",
+    "interval": 3,
+    "on-click": "kitty --app-id=kitty-floating -e btop"
+  },
+
+  "custom/power": {
+    "exec": "python3 /home/shido/.local/bin/waybar-power",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "python3 /home/shido/.local/bin/waybar-power cycle",
+    "on-click-middle": "python3 /home/shido/.local/bin/waybar-power inhibit"
+  },
+
+  "custom/session": {
+    "format": "⏻",
+    "tooltip": true,
+    "tooltip-format": "Power &amp; Session Menu",
+    "on-click": "sh /home/shido/.local/bin/waybar-session --toggle"
+  },
+
+  "battery": {
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon}  {capacity}%",
+    "format-charging": "  {capacity}%",
+    "format-plugged": "  {capacity}%",
+    "format-icons": ["", "", "", "", ""]
+  },
+
+  "tray": {
+    "icon-size": 16,
+    "spacing": 8
+  }
+}

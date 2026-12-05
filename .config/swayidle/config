@@ -1,0 +1,14 @@
+# If already locked (e.g. Mod+Alt+L): 1m screen off, 3m suspend
+timeout 60 'if pgrep -x gtklock >/dev/null; then niri msg action power-off-monitors; fi' resume 'niri msg action power-on-monitors'
+timeout 180 'if pgrep -x gtklock >/dev/null; then systemctl suspend; fi'
+
+# If not manually locked: 4m dim, 5m lock, then 1m later screen off & 3m later suspend
+timeout 240 'brightnessctl -s set 10%' resume 'brightnessctl -r'
+timeout 300 'pgrep -x gtklock || gtklock -d'
+timeout 360 'if pgrep -x gtklock >/dev/null; then niri msg action power-off-monitors; fi' resume 'niri msg action power-on-monitors'
+timeout 480 'if pgrep -x gtklock >/dev/null; then systemctl suspend; fi'
+
+# Lock before suspend and on loginctl lock-session
+before-sleep 'pgrep -x gtklock || gtklock -d'
+after-resume 'niri msg action power-on-monitors'
+lock 'pgrep -x gtklock || gtklock -d'

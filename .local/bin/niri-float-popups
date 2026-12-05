@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Float browser extension popups (Bitwarden) whose title updates after initial map."""
+
+import json
+import re
+import subprocess
+
+BROWSER_APP_RE = re.compile(
+    r"^(org\.mozilla\.firefox|firefox|brave-origin|com\.brave\.Origin)$"
+)
+POPUP_TITLE_RE = re.compile(
+    r"^(Bitwarden( — Mozilla Firefox)?|Extension: \(Bitwarden)"
+)
+
+
+def run_action(*args: str) -> None:
+    subprocess.run(
+        ["niri", "msg", "action", *args],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def handle_window(win: dict, handled_ids: set[int]) -> None:
+    win_id = win.get("id")
+    if win_id is None or win_id in handled_ids:
+        return
+
+    app_id = win.get("app_id") or ""
+    title = win.get("title") or ""
+    if not (BROWSER_APP_RE.match(app_id) and POPUP_TITLE_RE.match(title)):
+        return
+
+    handled_ids.add(win_id)
+    if win.get("is_floating"):
+        return
+
+    sid = str(win_id)
+    # Resize before floating so default-floating-position anchors the 440x620 size
+    run_action("set-window-width", "--id", sid, "440")
+    run_action("set-window-height", "--id", sid, "620")
+    run_action("move-window-to-floating", "--id", sid)
+
+
+def main() -> int:
+    proc = subprocess.Popen(
+        ["niri", "msg", "--json", "event-stream"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    if proc.stdout is None:
+        return 1
+
+    handled_ids: set[int] = set()
+
+    for line in proc.stdout:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+
+        if "WindowOpenedOrChanged" in event:
+            win = event["WindowOpenedOrChanged"].get("window") or {}
+            handle_window(win, handled_ids)
+        elif "WindowsChanged" in event:
+            for win in event["WindowsChanged"].get("windows") or []:
+                handle_window(win, handled_ids)
+        elif "WindowClosed" in event:
+            win_id = event["WindowClosed"].get("id")
+            if win_id is not None:
+                handled_ids.discard(win_id)
+
+    return proc.wait()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

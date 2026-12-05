@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Combined Waybar CPU (% + RAPL package Watts) & RAM (GiB) module."""
+
+import glob
+import json
+import os
+import time
+
+STATE_FILE = os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-sysmon-state.json"
+)
+RAPL_ENERGY = "/sys/class/powercap/intel-rapl:0/energy_uj"
+RAPL_MAX = "/sys/class/powercap/intel-rapl:0/max_energy_range_uj"
+
+
+def read_cpu_times() -> tuple[int, int]:
+    with open("/proc/stat", encoding="utf-8") as fh:
+        fields = [int(x) for x in fh.readline().split()[1:]]
+    idle = fields[3] + (fields[4] if len(fields) > 4 else 0)
+    total = sum(fields)
+    return idle, total
+
+
+def read_rapl_uj() -> int | None:
+    try:
+        with open(RAPL_ENERGY, encoding="utf-8") as fh:
+            return int(fh.read().strip())
+    except (OSError, ValueError):
+        return None
+
+
+def read_rapl_max_uj() -> int:
+    try:
+        with open(RAPL_MAX, encoding="utf-8") as fh:
+            return int(fh.read().strip())
+    except (OSError, ValueError):
+        return 0
+
+
+def get_cpu_and_watts() -> tuple[int, float | None]:
+    prev_idle = prev_total = prev_energy = prev_ts = None
+    try:
+        with open(STATE_FILE, encoding="utf-8") as fh:
+            prev = json.load(fh)
+            prev_idle = int(prev["idle"])
+            prev_total = int(prev["total"])
+            prev_energy = prev.get("energy_uj")
+            prev_ts = prev.get("ts")
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        prev_idle, prev_total = read_cpu_times()
+        prev_energy = read_rapl_uj()
+        prev_ts = time.monotonic()
+        time.sleep(0.25)
+
+    cur_idle, cur_total = read_cpu_times()
+    cur_energy = read_rapl_uj()
+    cur_ts = time.monotonic()
+
+    try:
+        with open(STATE_FILE, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "idle": cur_idle,
+                    "total": cur_total,
+                    "energy_uj": cur_energy,
+                    "ts": cur_ts,
+                },
+                fh,
+            )
+    except OSError:
+        pass
+
+    delta_total = cur_total - prev_total
+    delta_idle = cur_idle - prev_idle
+    cpu_pct = (
+        max(0, min(100, round(100 * (delta_total - delta_idle) / delta_total)))
+        if delta_total > 0
+        else 0
+    )
+
+    watts = None
+    if cur_energy is not None and prev_energy is not None and prev_ts is not None:
+        dt = cur_ts - prev_ts
+        if dt > 0:
+            d_uj = cur_energy - prev_energy
+            if d_uj < 0:
+                d_uj += read_rapl_max_uj()
+            if d_uj >= 0:
+                watts = d_uj / (dt * 1_000_000)
+
+    return cpu_pct, watts
+
+
+def get_mem_gb() -> tuple[float, float]:
+    info = {}
+    with open("/proc/meminfo", encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.split()
+            if parts[0] in ("MemTotal:", "MemAvailable:"):
+                info[parts[0][:-1]] = int(parts[1])
+    total_kib = info.get("MemTotal", 0)
+    avail_kib = info.get("MemAvailable", 0)
+    return (total_kib - avail_kib) / (1024 * 1024), total_kib / (1024 * 1024)
+
+
+def find_hwmon_value(target_name: str, filename: str) -> int | None:
+    for name_path in glob.glob("/sys/class/hwmon/hwmon*/name"):
+        try:
+            with open(name_path, encoding="utf-8") as fh:
+                if fh.read().strip() != target_name:
+                    continue
+            val_path = os.path.join(os.path.dirname(name_path), filename)
+            if os.path.exists(val_path):
+                with open(val_path, encoding="utf-8") as vfh:
+                    return int(vfh.read().strip())
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def main() -> int:
+    cpu_pct, watts = get_cpu_and_watts()
+    used_gb, total_gb = get_mem_gb()
+
+    if watts is None:
+        ppt_uw = find_hwmon_value("amdgpu", "power1_input")
+        if ppt_uw is not None:
+            watts = ppt_uw / 1_000_000
+
+    watts_str = f" · {watts:4.1f}W" if watts is not None else ""
+    temp_mc = find_hwmon_value("k10temp", "temp1_input")
+    temp_str = f"\nCPU temp: {temp_mc / 1000:.1f}°C" if temp_mc is not None else ""
+
+    text = f"  {cpu_pct:2d}%{watts_str}"
+    tooltip = (
+        f"CPU: {cpu_pct}%{watts_str}{temp_str}\n"
+        f"RAM: {used_gb:.1f} / {total_gb:.1f} GiB\n"
+        f"Left-click: open btop"
+    )
+
+    classes = ["high"] if cpu_pct >= 85 else []
+    print(json.dumps({"text": text, "tooltip": tooltip, "class": classes}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

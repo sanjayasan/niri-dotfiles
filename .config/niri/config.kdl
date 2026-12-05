@@ -1,0 +1,96 @@
+// Niri configuration for Fedora 45 (Niri 26.04)
+// Docs: https://yalter.github.io/niri/Configuration:-Introduction
+
+input {
+    keyboard {
+        repeat-delay 200
+	repeat-rate 35
+        numlock
+    }
+
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+    }
+
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// Prefer server-side / borderless windows where supported
+prefer-no-csd
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+environment {
+    QT_QPA_PLATFORM "wayland"
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+}
+
+// Startup daemons & bar
+spawn-at-startup "waybar"
+spawn-at-startup "mako"
+spawn-at-startup "swaybg" "-i" "/home/shido/.cache/current-wallpaper" "-m" "fill"
+spawn-at-startup "/usr/libexec/polkit-mate-authentication-agent-1"
+spawn-at-startup "wl-paste" "--watch" "python3" "/home/shido/.local/bin/cliphist-watch"
+spawn-at-startup "swayidle" "-w"
+spawn-at-startup "python3" "/home/shido/.local/bin/niri-float-popups"
+spawn-at-startup "python3" "/home/shido/.local/bin/display-control" "--apply"
+
+layout {
+    gaps 8
+    center-focused-column "never"
+    background-color "transparent"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        proportion 1.0
+    }
+
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+        active-color "#89b4fa"
+        inactive-color "#45475a"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 20
+        spread 3
+        offset x=0 y=4
+        color "#00000066"
+    }
+}
+
+animations {
+    // Default smooth animations; uncomment 'off' to disable
+    // off
+}
+
+// Keep swaybg full-screen & stationary in the overview backdrop
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
+}
+
+overview {
+    workspace-shadow {
+        off
+    }
+}
+
+include "window-rules.kdl"
+include "binds.kdl"

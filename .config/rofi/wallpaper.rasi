@@ -1,0 +1,40 @@
+configuration {
+    kb-move-char-back: "Control+b";
+    kb-move-char-forward: "Control+f";
+    kb-row-left: "Left";
+    kb-row-right: "Right";
+}
+
+@theme "/home/shido/.config/rofi/catppuccin-mocha.rasi"
+
+window {
+    width:   640px;
+    padding: 12px;
+}
+
+mainbox {
+    spacing:  10px;
+    children: [ inputbar, listview ];
+}
+
+listview {
+    columns:      3;
+    lines:        3;
+    fixed-height: true;
+    spacing:      10px;
+}
+
+element {
+    orientation: vertical;
+    padding:     10px;
+    spacing:     8px;
+}
+
+element-icon {
+    size:             140px;
+    horizontal-align: 0.5;
+}
+
+element-text {
+    horizontal-align: 0.5;
+}
