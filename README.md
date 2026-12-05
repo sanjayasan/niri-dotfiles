@@ -1,6 +1,6 @@
 # Niri Dotfiles
 
-Personal Fedora Niri desktop configuration (excluding Zsh/Starship).
+Personal Fedora Niri desktop configuration (excluding Zsh/Starship). Vibe coded by Gemini Hydrogen High.
 
 ## Included
 
